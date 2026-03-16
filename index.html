@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GeoTrack – IP Location Finder</title>
+  <meta name="description" content="GeoTrack – Find any IP address location instantly with real-time geolocation, interactive maps, and detailed network info." />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ========== HEADER / NAV ========== -->
+  <header class="navbar" id="navbar">
+    <div class="container nav-container">
+      <a href="#home" class="logo">
+        <span class="logo-icon"><i class="fas fa-globe-americas"></i></span>
+        <span class="logo-text">Geo<span class="accent">Track</span></span>
+      </a>
+
+      <nav class="nav-links" id="navLinks">
+        <a href="#home" class="nav-link active">Home</a>
+        <a href="#features" class="nav-link">Features</a>
+        <a href="#api-info" class="nav-link">API Info</a>
+        <a href="#about" class="nav-link">About</a>
+        <a href="#contact" class="nav-link">Contact</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="theme-toggle" id="themeToggle" title="Toggle dark mode">
+          <i class="fas fa-moon" id="themeIcon"></i>
+        </button>
+        <button class="hamburger" id="hamburger" aria-label="Menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========== HERO SECTION ========== -->
+  <section class="hero" id="home">
+    <div class="hero-bg-map" id="heroBgMap"></div>
+    <div class="hero-overlay"></div>
+    <div class="container hero-content">
+      <div class="hero-badge animated-fade-up">
+        <i class="fas fa-satellite-dish"></i> Real-Time Geolocation
+      </div>
+      <h1 class="hero-title animated-fade-up delay-1">
+        Find Any <span class="gradient-text">IP Address</span><br />Location Instantly
+      </h1>
+      <p class="hero-subtitle animated-fade-up delay-2">
+        Discover the geographic location, ISP, timezone, and more from any IP address in seconds using our powerful geolocation engine.
+      </p>
+
+      <div class="search-box animated-fade-up delay-3" id="searchBox">
+        <div class="search-input-wrap">
+          <i class="fas fa-search search-icon"></i>
+          <input
+            type="text"
+            id="ipInput"
+            placeholder="Enter any IP address (e.g. 8.8.8.8)..."
+            autocomplete="off"
+          />
+        </div>
+        <button class="btn-search" id="searchBtn">
+          <i class="fas fa-map-marker-alt"></i> Track IP
+        </button>
+      </div>
+
+      <p class="hero-hint animated-fade-up delay-4">
+        <i class="fas fa-info-circle"></i> Leave blank to auto-detect your current IP
+      </p>
+    </div>
+
+    <div class="hero-scroll-indicator">
+      <div class="scroll-dot"></div>
+    </div>
+  </section>
+
+  <!-- ========== IP INFO PANEL ========== -->
+  <section class="ip-info-section" id="ip-info">
+    <div class="container">
+      <div class="section-header animated-fade-up">
+        <span class="section-badge">Live Data</span>
+        <h2 class="section-title">IP Information</h2>
+        <p class="section-subtitle">Detailed network and location data for the tracked IP address</p>
+      </div>
+
+      <div class="ip-cards-grid">
+        <div class="ip-card animated-fade-up delay-1" id="card-ip">
+          <div class="ip-card-icon"><i class="fas fa-network-wired"></i></div>
+          <div class="ip-card-content">
+            <span class="ip-card-label">IP Address</span>
+            <span class="ip-card-value" id="info-ip">
+              <span class="skeleton"></span>
+            </span>
+          </div>
+        </div>
+
+        <div class="ip-card animated-fade-up delay-2" id="card-location">
+          <div class="ip-card-icon"><i class="fas fa-map-marker-alt"></i></div>
+          <div class="ip-card-content">
+            <span class="ip-card-label">Location</span>
+            <span class="ip-card-value" id="info-location">
+              <span class="skeleton"></span>
+            </span>
+          </div>
+        </div>
+
+        <div class="ip-card animated-fade-up delay-3" id="card-isp">
+          <div class="ip-card-icon"><i class="fas fa-wifi"></i></div>
+          <div class="ip-card-content">
+            <span class="ip-card-label">ISP / Org</span>
+            <span class="ip-card-value" id="info-isp">
+              <span class="skeleton"></span>
+            </span>
+          </div>
+        </div>
+
+        <div class="ip-card animated-fade-up delay-4" id="card-timezone">
+          <div class="ip-card-icon"><i class="fas fa-clock"></i></div>
+          <div class="ip-card-content">
+            <span class="ip-card-label">Timezone</span>
+            <span class="ip-card-value" id="info-timezone">
+              <span class="skeleton"></span>
+            </span>
+          </div>
+        </div>
+
+        <div class="ip-card animated-fade-up delay-1" id="card-region">
+          <div class="ip-card-icon"><i class="fas fa-flag"></i></div>
+          <div class="ip-card-content">
+            <span class="ip-card-label">Region</span>
+            <span class="ip-card-value" id="info-region">
+              <span class="skeleton"></span>
+            </span>
+          </div>
+        </div>
+
+        <div class="ip-card animated-fade-up delay-2" id="card-country">
+          <div class="ip-card-icon"><i class="fas fa-globe"></i></div>
+          <div class="ip-card-content">
+            <span class="ip-card-label">Country</span>
+            <span class="ip-card-value" id="info-country">
+              <span class="skeleton"></span>
+            </span>
+          </div>
+        </div>
+
+        <div class="ip-card animated-fade-up delay-3" id="card-coords">
+          <div class="ip-card-icon"><i class="fas fa-crosshairs"></i></div>
+          <div class="ip-card-content">
+            <span class="ip-card-label">Coordinates</span>
+            <span class="ip-card-value" id="info-coords">
+              <span class="skeleton"></span>
+            </span>
+          </div>
+        </div>
+
+        <div class="ip-card animated-fade-up delay-4" id="card-postal">
+          <div class="ip-card-icon"><i class="fas fa-mail-bulk"></i></div>
+          <div class="ip-card-content">
+            <span class="ip-card-label">Postal / Currency</span>
+            <span class="ip-card-value" id="info-postal">
+              <span class="skeleton"></span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Error state -->
+      <div class="error-banner" id="errorBanner" style="display:none;">
+        <i class="fas fa-exclamation-triangle"></i>
+        <span id="errorMessage">Unable to fetch IP data. Please try again.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== MAP SECTION ========== -->
+  <section class="map-section" id="map-section">
+    <div class="container">
+      <div class="section-header animated-fade-up">
+        <span class="section-badge">Interactive</span>
+        <h2 class="section-title">Location Map</h2>
+        <p class="section-subtitle">Explore the precise location on an interactive map</p>
+      </div>
+    </div>
+    <div class="map-wrapper animated-fade-up">
+      <div class="map-loading" id="mapLoading">
+        <div class="map-spinner"></div>
+        <p>Loading map…</p>
+      </div>
+      <div id="map"></div>
+      <div class="map-info-overlay" id="mapOverlay">
+        <i class="fas fa-map-pin"></i>
+        <span id="mapOverlayText">Detecting location…</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== FEATURES SECTION ========== -->
+  <section class="features-section" id="features">
+    <div class="container">
+      <div class="section-header animated-fade-up">
+        <span class="section-badge">Why GeoTrack?</span>
+        <h2 class="section-title">Powerful Features</h2>
+        <p class="section-subtitle">Everything you need to track and analyze IP addresses</p>
+      </div>
+
+      <div class="features-grid">
+        <div class="feature-card animated-fade-up delay-1">
+          <div class="feature-icon-wrap">
+            <i class="fas fa-bolt"></i>
+          </div>
+          <h3>Real-Time IP Detection</h3>
+          <p>Your public IP is automatically detected the moment you visit — no manual input needed for instant results.</p>
+        </div>
+
+        <div class="feature-card animated-fade-up delay-2">
+          <div class="feature-icon-wrap">
+            <i class="fas fa-crosshairs"></i>
+          </div>
+          <h3>Accurate Geolocation</h3>
+          <p>Pinpoint city-level accuracy powered by enterprise-grade IP geolocation databases with millions of entries.</p>
+        </div>
+
+        <div class="feature-card animated-fade-up delay-3">
+          <div class="feature-icon-wrap">
+            <i class="fas fa-map"></i>
+          </div>
+          <h3>Interactive Map</h3>
+          <p>Visualize any IP's location on a fully interactive map with zoom, pan, and custom markers via Leaflet.js.</p>
+        </div>
+
+        <div class="feature-card animated-fade-up delay-4">
+          <div class="feature-icon-wrap">
+            <i class="fas fa-plug"></i>
+          </div>
+          <h3>Fast API Integration</h3>
+          <p>Lightning-fast data fetching using the ipapi.co REST API — results delivered in milliseconds, no sign-up required.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== API INFO SECTION ========== -->
+  <section class="api-info-section" id="api-info">
+    <div class="container">
+      <div class="section-header animated-fade-up">
+        <span class="section-badge">Tech Stack</span>
+        <h2 class="section-title">API Information</h2>
+        <p class="section-subtitle">Powered by robust, free-tier geolocation APIs</p>
+      </div>
+
+      <div class="api-grid">
+        <div class="api-card animated-fade-up delay-1">
+          <div class="api-logo"><i class="fas fa-server"></i></div>
+          <h3>ipapi.co</h3>
+          <p>Primary geolocation provider. Delivers city, region, country, ISP, timezone, and coordinates.</p>
+          <div class="api-tag">Free Tier</div>
+        </div>
+        <div class="api-card animated-fade-up delay-2">
+          <div class="api-logo"><i class="fas fa-leaf"></i></div>
+          <h3>Leaflet.js</h3>
+          <p>Open-source interactive map library. Renders tiles from OpenStreetMap for a full world map experience.</p>
+          <div class="api-tag">Open Source</div>
+        </div>
+        <div class="api-card animated-fade-up delay-3">
+          <div class="api-logo"><i class="fas fa-code"></i></div>
+          <h3>Fetch API</h3>
+          <p>Native browser Fetch API used to make async requests. No external HTTP libraries required.</p>
+          <div class="api-tag">Native JS</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== ABOUT SECTION ========== -->
+  <section class="about-section" id="about">
+    <div class="container about-grid">
+      <div class="about-text animated-fade-up">
+        <span class="section-badge">How It Works</span>
+        <h2 class="section-title">About IP Geolocation</h2>
+        <p>Every device connected to the internet is assigned a unique <strong>IP address</strong> — a numerical label that identifies your device on a network. IP geolocation works by cross-referencing these addresses against massive, regularly-updated databases that map IP ranges to physical locations.</p>
+        <p>These databases are built from multiple sources including ISP data, user registrations, Wi-Fi triangulation, and network routing tables. GeoTrack uses the <strong>ipapi.co</strong> API, which processes over 1 billion lookups per month and delivers city-level accuracy.</p>
+        <p>While not perfectly precise (due to VPNs, proxies, and shared IPs), IP geolocation is accurate at the city level for over 95% of IPv4 addresses globally.</p>
+        <div class="about-stats">
+          <div class="stat">
+            <span class="stat-value">95%</span>
+            <span class="stat-label">City-level Accuracy</span>
+          </div>
+          <div class="stat">
+            <span class="stat-value">1B+</span>
+            <span class="stat-label">Lookups / Month</span>
+          </div>
+          <div class="stat">
+            <span class="stat-value">200+</span>
+            <span class="stat-label">Countries Covered</span>
+          </div>
+        </div>
+      </div>
+      <div class="about-visual animated-fade-up delay-2">
+        <div class="about-globe">
+          <i class="fas fa-globe-americas"></i>
+          <div class="globe-ring ring-1"></div>
+          <div class="globe-ring ring-2"></div>
+          <div class="globe-ring ring-3"></div>
+          <div class="globe-dot dot-1"></div>
+          <div class="globe-dot dot-2"></div>
+          <div class="globe-dot dot-3"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== FOOTER ========== -->
+  <footer class="footer" id="contact">
+    <div class="footer-bg-gradient"></div>
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a href="#home" class="logo">
+          <span class="logo-icon"><i class="fas fa-globe-americas"></i></span>
+          <span class="logo-text">Geo<span class="accent">Track</span></span>
+        </a>
+        <p class="footer-desc">Real-time IP geolocation tracker powered by open APIs and interactive maps.</p>
+        <div class="social-links">
+          <a href="#" class="social-link" title="Twitter"><i class="fab fa-twitter"></i></a>
+          <a href="#" class="social-link" title="GitHub"><i class="fab fa-github"></i></a>
+          <a href="#" class="social-link" title="LinkedIn"><i class="fab fa-linkedin"></i></a>
+          <a href="#" class="social-link" title="Discord"><i class="fab fa-discord"></i></a>
+        </div>
+      </div>
+
+      <div class="footer-links-col">
+        <h4>Quick Links</h4>
+        <ul>
+          <li><a href="#home">Home</a></li>
+          <li><a href="#features">Features</a></li>
+          <li><a href="#api-info">API Info</a></li>
+          <li><a href="#about">About</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-links-col">
+        <h4>Legal</h4>
+        <ul>
+          <li><a href="#">Privacy Policy</a></li>
+          <li><a href="#">Terms of Service</a></li>
+          <li><a href="#">Cookie Policy</a></li>
+          <li><a href="#">GDPR</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-links-col">
+        <h4>Contact</h4>
+        <ul>
+          <li><a href="mailto:hello@geotrack.io"><i class="fas fa-envelope"></i> hello@geotrack.io</a></li>
+          <li><a href="#"><i class="fas fa-globe"></i> geotrack.io</a></li>
+          <li><a href="#"><i class="fab fa-github"></i> GitHub</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div class="container">
+        <p>&copy; 2026 GeoTrack. All rights reserved. Made with <i class="fas fa-heart" style="color:#f43f5e"></i> for the web.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <!-- Custom JS -->
+  <script src="app.js"></script>
+</body>
+</html>
